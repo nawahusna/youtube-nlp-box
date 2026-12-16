@@ -28,7 +28,7 @@ RULES = [
     ("R4", [VEC, LONG, CLICK], "Yes"),
     ("R5", [VEC, LONG, INFO, ("channel", "Subscribed")], "No"),
     ("R6", [VEC, LONG, INFO, WATCHED], "Yes"),
-    ("R7", [VEC, LONG, FUNNY, WATCHED], "Yes"),
+    ("R7", [VEC, LONG, FUNNY, WATCHED], "Tie"),
     ("R8", [AVG, INFO], "Yes"),
     ("R9", [AVG, CLICK], "No"),
     ("R10", [("thumbnail", "Boring")], "No"),
@@ -59,13 +59,13 @@ def all_rules():
 def predict(data):
     for rule_id, conditions, result in RULES:
         if _match(conditions, data):
-            return _result(rule_id, conditions, result, None)
+            return _result(rule_id, conditions, result, "Equal training votes: 1 Yes and 1 No. No tie-break rule was supplied." if result == "Tie" else None)
     for conditions, result in DEFAULTS:
         if _match(conditions, data):
-            note = ("Kombinasi ini tidak ada di data training, jadi tidak cocok dengan R1–R10. "
-                    "Hasilnya diambil dari mayoritas data di cabang induknya.")
+            note = ("This combination is not covered by R1–R10. "
+                    "The application uses a fallback prediction.")
             return _result("Default", conditions, result, note)
-    raise ValueError("Kombinasi input tidak dikenali.")
+    raise ValueError("Unrecognized input combination.")
 
 
 def _result(rule_id, conditions, result, note):

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NLP Box – Why? Type a short reason</title>
+  <title>NLP Box – Why Do You Click a YouTube Video?</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -11,21 +11,22 @@
 </head>
 <body>
 <main>
-  <nav class="tabs" aria-label="Bagian halaman">
+  <nav class="tabs" aria-label="Page sections">
     <a href="#nlp">NLP</a>
     <a href="#tree">Decision Tree</a>
   </nav>
   <section class="hero" id="nlp">
-    <h1>Why? Type a short reason</h1>
-    <p class="lead">Write your reason in one sentence. NLP reads the words one by one and then determines the sentiment.
+    <h1>Why Do You Click a YouTube Video?</h1>
+    <p class="lead">Type a short reason to analyze its sentiment.</p>
+
     <div class="box">
       <label for="inp" class="sr">Your reason</label>
-      <textarea id="inp" rows="2" maxlength="500" placeholder="example: the material is boring"></textarea>
+      <textarea id="inp" rows="2" maxlength="500" placeholder="Example: the video is boring"></textarea>
       <div class="box-foot">
         <div class="examples" aria-label="Example sentences">
           <button type="button" class="chip" data-t="the video is so interesting and funny">interesting &amp; funny</button>
-          <button type="button" class="chip" data-t="the material is boring">boring</button>
-          <button type="button" class="chip" data-t="karena penasaran dan tertarik dengan judulnya">bahasa Indonesia</button>
+          <button type="button" class="chip" data-t="the video is boring">boring</button>
+          <button type="button" class="chip" data-t="karena penasaran dan tertarik dengan judulnya">Indonesian example</button>
           <button type="button" class="chip" data-t="Not boring at all">“Not boring at all”</button>
         </div>
         <button id="go" class="go">Analyze</button>
@@ -33,6 +34,35 @@
       <p id="err" class="err" role="alert"></p>
     </div>
   </section>
+
+  <section id="tree" class="tree">
+    <h2 class="t-title">Will This Video Be Clicked?</h2>
+    <p class="lead">Select four video attributes to predict Yes or No.</p>
+
+    <div class="t-box">
+      <div class="t-grid">
+        {% for key, values in options.items() %}
+        <label>{{ labels[key] }}
+          <select id="dt-{{ key }}" data-key="{{ key }}">
+            <option value="">Select...</option>
+            {% for v in values %}<option>{{ v }}</option>{% endfor %}
+          </select>
+        </label>
+        {% endfor %}
+      </div>
+      <button type="button" id="predict" class="go">Predict</button>
+      <p id="dtErr" class="err" role="alert"></p>
+    </div>
+
+</section>
+  <section class="comparison" id="results">    <div id="dtResult" class="t-result" hidden aria-live="polite">
+      <span class="t-cap">Click Video</span>
+      <strong id="dtWord" class="t-word"></strong>
+      <div id="dtPath" class="t-path"></div>
+      <p class="t-cap">Rule used: <b id="dtId"></b></p>
+      <p id="dtRule" class="t-rule"></p>
+      <p id="dtNote" class="t-note"></p>
+    </div>
 
   <section id="verdict" class="verdict" hidden aria-live="polite">
     <div class="v-left">
@@ -44,66 +74,41 @@
       <div class="scale"><div class="track"></div><div id="mark" class="mark"></div></div>
       <div class="scale-lbl"><span>Negative</span><span>Neutral</span><span>Positive</span></div>
       <div class="counts">
-        <div><b id="cPos">0</b><span>positive words</span></div>
-        <div><b id="cNeg">0</b><span>negative words</span></div>
+        <div><b id="cPos">0</b><span>positive entries</span></div>
+        <div><b id="cNeg">0</b><span>negative entries</span></div>
       </div>
     </div>
   </section>
+</section>
   <ul id="notes" class="notes"></ul>
 
   <ol id="steps" class="steps">
     <li class="step" data-i="0">
       <h2>Original Text</h2>
-      <div class="body"><p class="desc">The exact sentence you typed.</p></div>
+      <div class="body"><p class="desc">Your original input.</p></div>
     </li>
     <li class="step" data-i="1">
-      <h2>Clean</h2>
-      <div class="body"><p class="desc">Convert all letters to lowercase, remove punctuation.</p></div>
+      <h2>Clean Text</h2>
+      <div class="body"><p class="desc">Convert to lowercase and remove punctuation.</p></div>
     </li>
     <li class="step" data-i="2">
       <h2>Tokenize and Remove Stopwords</h2>
-      <div class="body"><p class="desc">Split text into individual words and remove common words that don't carry sentiment.</p></div>
+      <div class="body"><p class="desc">Common stopwords are removed from keywords.</p></div>
     </li>
     <li class="step" data-i="3">
       <h2>Match with Lexicon</h2>
-      <div class="body"><p class="desc">Words found in the positive list are marked blue, those in the negative list are marked red.</p></div>
+      <div class="body"><p class="desc">Positive matches are blue; negative matches are red.</p></div>
     </li>
     <li class="step" data-i="4">
-      <h2>Calculate and Label</h2>
-      <div class="body"><p class="desc">More positive words mean Positive, more negative words mean Negative, equal amounts mean Neutral.</p></div>
+      <h2>Count and Label</h2>
+      <div class="body"><p class="desc">Compare positive and negative counts to determine sentiment.</p></div>
     </li>
   </ol>
 
-  <section id="tree" class="tree">
-    <h2 class="t-title">Will this video be clicked?</h2>
-    <p class="lead">Select 4 video attributes, then the Decision Tree (ID3) will predict Yes or No.</p>
-
-    <div class="t-box">
-      <div class="t-grid">
-        {% for key, values in options.items() %}
-        <label>{{ labels[key] }}
-          <select id="dt-{{ key }}" data-key="{{ key }}">
-            <option value="">Pilih...</option>
-            {% for v in values %}<option>{{ v }}</option>{% endfor %}
-          </select>
-        </label>
-        {% endfor %}
-      </div>
-      <button type="button" id="predict" class="go">Predict</button>
-      <p id="dtErr" class="err" role="alert"></p>
-    </div>
-
-    <div id="dtResult" class="t-result" hidden aria-live="polite">
-      <span class="t-cap">Click Video</span>
-      <strong id="dtWord" class="t-word"></strong>
-      <div id="dtPath" class="t-path"></div>
-      <p class="t-cap">Rule that was used: <b id="dtId"></b></p>
-      <p id="dtRule" class="t-rule"></p>
-      <p id="dtNote" class="t-note"></p>
-    </div>
-
+<section class="tree">
+    <figure class="tree-figure"><h2>Decision Tree Visualization</h2><img src="{{ url_for('static', filename='decision_tree_original.png') }}" alt="Original group decision tree, root Thumbnail"><figcaption>Original group decision tree. R7 has equal Yes and No votes (Tie). Unlisted combinations use the application fallback.</figcaption></figure>
     <details class="t-all">
-      <summary>Lihat semua rules (R1–R10)</summary>
+      <summary>View all rules (R1–R10)</summary>
       <ul>
         {% for r in rules %}<li data-id="{{ r.id }}"><b>{{ r.id }}</b> {{ r.text }}</li>{% endfor %}
       </ul>

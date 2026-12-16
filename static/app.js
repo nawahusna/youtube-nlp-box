@@ -52,23 +52,23 @@ function render(d) {
   const s3 = el("div");
   s3.appendChild(tokens(d.tokens));
   const left = d.keywords.length;
-  s3.appendChild(el("p", "desc", `${d.tokens.length - left} stopword dibuang, sisa ${left} kata (keywords).`));
+  s3.appendChild(el("p", "desc", `${d.tokens.length - left} stopwords removed, leaving ${left} keywords.`));
   setBody(2, s3);
 
   // langkah 4: hanya yang cocok lexicon
   const s4 = el("div");
   const hits = d.tokens.filter((t) => t.kind === "pos" || t.kind === "neg");
   if (hits.length) s4.appendChild(tokens(d.tokens, ["pos", "neg"]));
-  else s4.appendChild(el("div", "out", "Tidak ada kata yang cocok."));
+  else s4.appendChild(el("div", "out", "No lexicon matches."));
   const lg = el("div", "legend");
-  lg.append(el("span", "", "Biru = positif"), el("span", "", "Merah = negatif"));
+  lg.append(el("span", "", "Blue = positive"), el("span", "", "Red = negative"));
   s4.appendChild(lg);
   setBody(3, s4);
 
   // langkah 5: rumus
   const f = el("div", "out formula");
-  const p = el("span", "p", `positif = ${d.pos}`);
-  const n = el("span", "n", `negatif = ${d.neg}`);
+  const p = el("span", "p", `positive = ${d.pos}`);
+  const n = el("span", "n", `negative = ${d.neg}`);
   const cmp = d.pos > d.neg ? " > " : d.neg > d.pos ? " < " : " = ";
   f.append(p, document.createTextNode(cmp), n, document.createTextNode("  →  " + d.sentiment));
   setBody(4, f);
@@ -83,16 +83,16 @@ function render(d) {
 async function run() {
   err.textContent = "";
   const text = inp.value.trim();
-  if (!text) { err.textContent = "Ketik alasanmu dulu, lalu tekan Analisis."; inp.focus(); return; }
+  if (!text) { err.textContent = "Enter a reason first, then click Analyze."; inp.focus(); return; }
   try {
     const r = await fetch("/api/analyze", {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }),
     });
     const d = await r.json();
-    if (!r.ok) { err.textContent = d.error || "Terjadi kesalahan."; return; }
+    if (!r.ok) { err.textContent = d.error || "An error occurred."; return; }
     render(d);
   } catch (e) {
-    err.textContent = "Server tidak merespons. Pastikan python app.py masih berjalan.";
+    err.textContent = "Server unavailable. Check that the application is running.";
   }
 }
 

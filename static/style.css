@@ -114,3 +114,7 @@ textarea::placeholder{color:#a3acc6}
 .t-all li{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:8px;font-size:.95rem}
 .t-all li.used{border-color:var(--ink);background:#fff8dc}
 @media (max-width:720px){.t-grid{grid-template-columns:1fr}}
+
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.comparison .verdict{grid-template-columns:1fr;margin-top:32px}.comparison .v-word{font-size:clamp(2rem,5vw,3rem)}.tree-figure{margin:24px 0;background:white;border:1px solid var(--line);border-radius:16px;padding:16px;overflow:auto}.tree-figure img{width:100%;min-width:650px}.tree-figure figcaption{font-size:.9rem;color:var(--slate)}@media(max-width:720px){.comparison{grid-template-columns:1fr}}
+
+.t-result[data-p="Tie"] .t-word{color:#e8b45b}

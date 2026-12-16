@@ -49,11 +49,11 @@ def analyze(text: str) -> dict:
 
     notes = []
     if NEGATION & set(tokens):
-        notes.append("Ada kata negasi (not, tidak, dont, ...). Lexicon membaca kata satu per satu, "
-                     "jadi “not boring” tetap dihitung Negative.")
+        notes.append("Negation detected. Lexicon matching does not fully understand context, "
+                     "so “not boring” is still classified as Negative.")
     if pos == 0 and neg == 0:
-        notes.append("Belum ada kata yang cocok dengan lexicon, jadi hasilnya Neutral. "
-                     "Coba pakai kata seperti interesting, boring, atau menarik.")
+        notes.append("No lexicon matches, so the result is Neutral. "
+                     "Try interesting, boring, or menarik.")
 
     return {
         "original": text,
@@ -75,7 +75,7 @@ def index():
 def api_analyze():
     text = (request.get_json(silent=True) or {}).get("text", "").strip()
     if not text:
-        return jsonify(error="Ketik alasanmu dulu, lalu tekan Analisis."), 400
+        return jsonify(error="Enter a reason first, then click Analyze."), 400
     return jsonify(analyze(text[:500]))
 
 
@@ -84,9 +84,9 @@ def api_predict():
     body = request.get_json(silent=True) or {}
     data = {k: body.get(k) for k in dt.OPTIONS}
     if any(data[k] not in values for k, values in dt.OPTIONS.items()):
-        return jsonify(error="Pilih keempat atribut dulu."), 400
+        return jsonify(error="Select all four attributes."), 400
     return jsonify(dt.predict(data))
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
